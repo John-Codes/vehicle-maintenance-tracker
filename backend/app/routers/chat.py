@@ -6,9 +6,8 @@ from ..auth.guards import require_workspace_user
 from ..auth.session import Principal
 from ..chat_context import SYSTEM_PROMPT, records_brief
 from ..chat_history import append_exchange, ensure_topic
-from ..config import VISION_MODEL
 from ..inspections_tools import INSPECTION_TOOLS
-from ..inspections_vision import VISION_PROMPT_RULES, date_gate, image_parts
+from ..inspections_vision import VISION_PROMPT_RULES, complete_vision, date_gate, image_parts
 from ..llm import complete
 from ..storage import store
 from ..tools import TOOLS
@@ -70,8 +69,8 @@ async def chat(request: ChatRequest, principal: Principal = Depends(require_work
                 f"{request.frequency} maintenance frequency. Server verified the dates "
                 'above; inspect the content yourself.]')
         conversation.append({'role': 'user', 'content': [{'type': 'text', 'text': text}, *image_parts(request.images)]})
-        reply = await complete(system_prompt, conversation, tools=ALL_TOOLS,
-                               principal=principal, model=VISION_MODEL or None)
+        reply = await complete_vision(system_prompt, conversation, tools=ALL_TOOLS,
+                                      principal=principal)
     else:
         conversation.append({'role': 'user', 'content': request.message})
         reply = await complete(system_prompt, conversation, tools=ALL_TOOLS, principal=principal)
