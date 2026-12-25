@@ -60,20 +60,10 @@ jobs:
         run: |
           docker build -t efexzium/vehicle-tracker-api:latest ./backend
           docker push efexzium/vehicle-tracker-api:latest
-      - name: Build and push web image with prod API config
-        run: |
-          docker build -t efexzium/vehicle-tracker-web:latest \
-            --build-arg API_URL=${{ secrets.PROD_API_URL }} \
-            --build-arg API_KEY=${{ secrets.PROD_API_KEY }} .
-          docker push efexzium/vehicle-tracker-web:latest
       - name: Deploy API to Render
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
         run: python scripts/render_deploy.py srv-d9jlcm3tqb8s73akacl0
-      - name: Deploy web to Render
-        env:
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-        run: python scripts/render_deploy.py srv-db206vijnfac73edprvg
       - name: Same e2e tests against production
         env:
           API_URL: ${{ secrets.PROD_API_URL }}
@@ -98,3 +88,8 @@ jobs:
           npm ci
           npm run build
           npx -y wrangler@latest deploy
+
+  web-pages:
+    needs: [e2e]
+    uses: ./.github/workflows/deploy-pages.yml
+    secrets: inherit
